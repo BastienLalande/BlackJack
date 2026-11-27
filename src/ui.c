@@ -308,104 +308,93 @@ static void draw_hand(const Card *hand, size_t count, float y, bool hide_first)
     }
 }
 
-static void draw_chair_part(float cx, float cy, float offset_x, float offset_y,
-                            float width, float height, float angle, float scale,
-                            Color color)
+static void draw_quad(float top_left, float top_right, float bottom_right,
+                      float bottom_left, float top, float bottom, Color color)
 {
-    float radians = angle * DEG2RAD;
-    float part_x = cx + (offset_x * cosf(radians) - offset_y * sinf(radians)) * scale;
-    float part_y = cy + (offset_x * sinf(radians) + offset_y * cosf(radians)) * scale;
-    float scaled_width = width * scale;
-    float scaled_height = height * scale;
-    Rectangle bounds = {part_x - scaled_width * 0.5f,
-                        part_y - scaled_height * 0.5f,
-                        scaled_width, scaled_height};
-    DrawRectanglePro(bounds, (Vector2){scaled_width * 0.5f, scaled_height * 0.5f},
-                     angle, color);
+    Vector2 a = {top_left, top};
+    Vector2 b = {top_right, top};
+    Vector2 c = {bottom_right, bottom};
+    Vector2 d = {bottom_left, bottom};
+    DrawTriangle(a, b, c, color);
+    DrawTriangle(a, c, d, color);
 }
 
-static void draw_chair(float cx, float cy, float angle, float scale)
+static void draw_chip(float x, float y, const char *label, Color color)
 {
-    draw_chair_part(cx, cy, 0, -19, 58, 20, angle, scale,
-                    (Color){48, 30, 25, 255});
-    draw_chair_part(cx, cy, 0, -19, 48, 11, angle, scale,
-                    (Color){132, 66, 51, 255});
-    draw_chair_part(cx, cy, 0, 0, 48, 31, angle, scale,
-                    (Color){65, 43, 31, 255});
-    draw_chair_part(cx, cy, 0, 0, 39, 23, angle, scale,
-                    (Color){112, 52, 43, 255});
-}
-
-static void draw_drink(float x, float y)
-{
-    DrawLine((int)(x + 7), (int)(y + 16), (int)(x + 10), (int)(y + 31),
-             (Color){208, 220, 213, 230});
-    DrawLine((int)(x + 15), (int)(y + 16), (int)(x + 12), (int)(y + 31),
-             (Color){208, 220, 213, 230});
-    DrawRectangle((int)(x + 10), (int)(y + 30), 3, 10, (Color){208, 220, 213, 230});
-    DrawLine((int)(x + 6), (int)(y + 41), (int)(x + 17), (int)(y + 41),
-             (Color){208, 220, 213, 230});
-    DrawRectangleRounded((Rectangle){x + 7, y + 12, 9, 5}, 0.25f, 4,
-                         (Color){191, 130, 55, 255});
-    DrawLine((int)(x + 6), (int)(y + 11), (int)(x + 17), (int)(y + 11),
-             (Color){221, 231, 220, 230});
-}
-
-static void draw_chairs_around_table(void)
-{
-    for (int i = 0; i < 16; ++i) {
-        float angle = (-90.0f + (float)i * 22.5f) * DEG2RAD;
-        if (i == 8) {
-            continue;
-        }
-
-        float radial_x = cosf(angle);
-        float radial_y = sinf(angle);
-        float normal_x = radial_x / 555.0f;
-        float normal_y = radial_y / 245.0f;
-        float normal_length = sqrtf(normal_x * normal_x + normal_y * normal_y);
-        normal_x /= normal_length;
-        normal_y /= normal_length;
-
-        float x = 640 + 555 * radial_x + 34 * normal_x;
-        float y = 340 + 245 * radial_y + 34 * normal_y;
-        float outward_angle = atan2f(normal_y, normal_x) * RAD2DEG;
-        draw_chair(x, y, outward_angle + 90, 0.78f);
+    DrawCircle((int)x + 2, (int)y + 4, 23, (Color){8, 18, 13, 180});
+    DrawCircle((int)x, (int)y, 22, color);
+    DrawCircleLines((int)x, (int)y, 20, (Color){238, 222, 164, 255});
+    DrawCircleLines((int)x, (int)y, 14, (Color){28, 27, 21, 255});
+    for (int i = 0; i < 8; ++i) {
+        float angle = (float)i * PI / 4.0f;
+        DrawCircle((int)(x + cosf(angle) * 17.0f),
+                   (int)(y + sinf(angle) * 17.0f), 2,
+                   (Color){245, 234, 195, 255});
     }
+
+    int label_width = measure_ui_text(label, 12);
+    draw_ui_text(label, (int)x - label_width / 2, (int)y - 6, 12, RAYWHITE);
+}
+
+static void draw_marquee(void)
+{
+    Rectangle bounds = {352, 40, 576, 128};
+    DrawRectangleRounded((Rectangle){bounds.x + 5, bounds.y + 7,
+                                     bounds.width, bounds.height},
+                         0.28f, 12, (Color){8, 12, 9, 220});
+    DrawRectangleRounded(bounds, 0.28f, 12, (Color){143, 49, 33, 255});
+    DrawRectangleRoundedLines(bounds, 0.28f, 12, GOLD_COLOR);
+    Rectangle face = {bounds.x + 13, bounds.y + 12,
+                      bounds.width - 26, bounds.height - 24};
+    DrawRectangleRounded(face, 0.27f, 12, (Color){232, 210, 156, 255});
+    DrawRectangleRoundedLines(face, 0.27f, 12, (Color){79, 45, 31, 255});
+
+    for (int i = 0; i < 13; ++i) {
+        float x = bounds.x + 28 + (float)i * 43.3f;
+        DrawCircle((int)x, (int)bounds.y + 8, 3, (Color){255, 242, 170, 255});
+        DrawCircle((int)x, (int)(bounds.y + bounds.height - 8), 3,
+                   (Color){255, 242, 170, 255});
+    }
+
+    const char *title = "BLACKJACK";
+    int title_width = measure_ui_text(title, 44);
+    draw_ui_text(title, (SCREEN_WIDTH - title_width) / 2, 52, 44,
+                 (Color){160, 38, 34, 255});
+    const char *subtitle = "WORLD TOUR";
+    int subtitle_width = measure_ui_text(subtitle, 21);
+    draw_ui_text(subtitle, (SCREEN_WIDTH - subtitle_width) / 2, 112, 21,
+                 (Color){30, 43, 36, 255});
 }
 
 static void draw_casino_table(void)
 {
-    Color wall_top = {57, 43, 36, 255};
-    Color wall_bottom = {31, 27, 25, 255};
-    Color floor_top = {53, 36, 27, 255};
-    Color floor_bottom = {29, 21, 18, 255};
-
-    DrawRectangleGradientV(0, 0, SCREEN_WIDTH, 570, wall_top, wall_bottom);
-    for (int x = 70; x < SCREEN_WIDTH; x += 190) {
-        DrawLine(x, 90, x, 540, (Color){78, 57, 46, 120});
-        DrawLine(x + 4, 90, x + 4, 540, (Color){22, 21, 20, 100});
+    DrawRectangleGradientV(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+                           (Color){71, 20, 17, 255}, (Color){32, 12, 12, 255});
+    for (int x = 24; x < SCREEN_WIDTH; x += 62) {
+        DrawLine(x, 0, x + 8, SCREEN_HEIGHT, (Color){112, 40, 29, 38});
     }
 
-    DrawRectangleGradientV(0, 570, SCREEN_WIDTH, SCREEN_HEIGHT - 570,
-                           floor_top, floor_bottom);
-    for (int y = 595; y < SCREEN_HEIGHT; y += 34) {
-        DrawLine(0, y, SCREEN_WIDTH, y, (Color){100, 67, 45, 80});
-    }
-    for (int x = 100; x < SCREEN_WIDTH; x += 220) {
-        DrawLine(x, 570, x - 65, SCREEN_HEIGHT, (Color){100, 67, 45, 55});
-    }
+    draw_quad(292, 988, 1104, 176, 0, SCREEN_HEIGHT,
+              (Color){13, 10, 8, 255});
+    draw_quad(307, 973, 1087, 193, 0, SCREEN_HEIGHT,
+              (Color){164, 105, 45, 255});
+    draw_quad(322, 958, 1070, 210, 0, SCREEN_HEIGHT,
+              (Color){13, 54, 35, 255});
+    draw_quad(322, 958, 1070, 210, 0, SCREEN_HEIGHT,
+              (Color){17, 83, 49, 220});
+    DrawLine(322, 2, 210, SCREEN_HEIGHT - 2, (Color){119, 159, 91, 190});
+    DrawLine(958, 2, 1070, SCREEN_HEIGHT - 2, (Color){119, 159, 91, 190});
+    DrawLine(323, 3, 957, 3, (Color){121, 165, 94, 150});
 
-    DrawEllipse(640, 340, 555, 245, (Color){34, 22, 18, 255});
-    DrawEllipseLines(640, 340, 555, 245, (Color){128, 86, 51, 255});
-    DrawEllipse(640, 340, 543, 233, (Color){112, 68, 38, 255});
-    DrawEllipse(640, 340, 530, 220, GOLD_COLOR);
-    DrawEllipse(640, 340, 520, 210, (Color){18, 82, 59, 255});
-    DrawEllipseLines(640, 340, 514, 204, (Color){59, 126, 91, 255});
+    DrawEllipse(640, 322, 315, 150, (Color){76, 128, 63, 34});
+    DrawEllipse(640, 322, 190, 95, (Color){129, 165, 91, 18});
 
-    draw_chairs_around_table();
-    draw_drink(166, 314);
-    draw_drink(1095, 314);
+    draw_chip(92, 102, "1M", (Color){143, 135, 62, 255});
+    draw_chip(154, 244, "25K", (Color){65, 91, 64, 255});
+    draw_chip(109, 392, "1M", (Color){143, 135, 62, 255});
+    draw_chip(1187, 105, "10M", (Color){140, 132, 68, 255});
+    draw_chip(1124, 246, "5M", (Color){150, 135, 55, 255});
+    draw_chip(1183, 388, "100K", (Color){76, 80, 83, 255});
 }
 
 /* Configure Raylib, ouvre la fenêtre et crée la texture de rendu logique. */
@@ -547,24 +536,19 @@ void ui_draw(const Game *game)
     render_camera.zoom = RENDER_SCALE;
     BeginMode2D(render_camera);
     draw_casino_table();
-    
-    DrawRectangleGradientV(0, 0, SCREEN_WIDTH, 90,
-                           (Color){13, 35, 31, 255}, (Color){18, 48, 40, 255});
-    DrawLine(0, 89, SCREEN_WIDTH, 89, GOLD_COLOR);
-    draw_ui_text("BLACKJACK", 28, 30, 25, GOLD_COLOR);
 
     char status[128];
-    snprintf(status, sizeof(status), "Jetons : %d    Victoires : %d    Défaites : %d",
-             game->balance, game->wins, game->losses);
+    snprintf(status, sizeof(status), "Jetons : %d", game->balance);
+    draw_ui_text(status, 24, 43, 18, TEXT_LIGHT_COLOR);
+    snprintf(status, sizeof(status), "V : %d   D : %d", game->wins, game->losses);
     int status_width = measure_ui_text(status, 18);
-    draw_ui_text(status, (SCREEN_WIDTH - status_width) / 2, 35, 18, TEXT_LIGHT_COLOR);
-    const char *brand = "LE CASINO DE BABA";
-    int brand_width = measure_ui_text(brand, 23);
-    draw_ui_text(brand, SCREEN_WIDTH - brand_width - 28, 32, 23, GOLD_COLOR);
-    draw_position_label("CROUPIER", 121);
+    draw_ui_text(status, SCREEN_WIDTH - status_width - 24, 43, 18, TEXT_LIGHT_COLOR);
+    draw_marquee();
+
+    draw_position_label("CROUPIER", 180);
     draw_position_label("JOUEUR", 370);
-    
-    draw_hand(game->dealer_hand, game->dealer_count, 155,
+
+    draw_hand(game->dealer_hand, game->dealer_count, 220,
               game->phase == GAME_PLAYER_TURN);
     draw_hand(game->player_hand, game->player_count, 405, false);
 
@@ -572,15 +556,13 @@ void ui_draw(const Game *game)
     if (game->dealer_count > 0 && game->phase != GAME_PLAYER_TURN) {
         snprintf(status, sizeof(status), "Total du croupier : %d",
                  game_hand_value(game->dealer_hand, game->dealer_count));
-        draw_ui_text(status, 720, 175, 16, TEXT_LIGHT_COLOR);
+        draw_ui_text(status, 790, 187, 16, TEXT_LIGHT_COLOR);
     }
     if (game->player_count > 0) {
         snprintf(status, sizeof(status), "Votre total : %d",
                  game_hand_value(game->player_hand, game->player_count));
-        draw_ui_text(status, 820, 426, 16, TEXT_LIGHT_COLOR);
+        draw_ui_text(status, 790, 377, 16, TEXT_LIGHT_COLOR);
     }
-
-    DrawLine(150, 520, 1130, 520, (Color){154, 195, 164, 255});
 
     if (game->phase == GAME_BETTING) {
         if (game->balance == 0) {
