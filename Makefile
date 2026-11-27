@@ -9,13 +9,15 @@ TARGET = blackjack
 # Détection et configuration de Raylib selon l'OS
 ifeq ($(OS),Windows_NT)
     RAYLIB_LIBS ?= -lraylib -lopengl32 -lgdi32 -lwinmm
-    ifneq ($(filter sh sh.exe bash bash.exe,$(notdir $(SHELL))),)
-        # MSYS2 uses a POSIX shell even though its binaries target Windows.
+    ifneq ($(MSYSTEM),)
+        # MSYS2 exports MSYSTEM and provides the POSIX rm utility.
         RM = rm -f
         FIX_PATH = $1
         RUN_TARGET = ./$(TARGET).exe
     else
-        # Native Windows shell.
+        # Use the native shell because GNU Make may otherwise look for sh.exe.
+        SHELL = $(COMSPEC)
+        .SHELLFLAGS = /C
         RM = del /Q /F
         FIX_PATH = $(subst /,\,$1)
         RUN_TARGET = .\$(TARGET).exe
@@ -35,7 +37,7 @@ endif
 .PHONY: all clean clean-objs run
 
 all: $(TARGET)
-	@$(MAKE) clean-objs
+	@$(RM) $(call FIX_PATH,$(OBJECTS))
 	@$(RUN_TARGET)
 
 $(TARGET): $(OBJECTS)
