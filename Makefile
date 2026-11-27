@@ -8,11 +8,18 @@ TARGET = blackjack
 
 # Détection et configuration de Raylib selon l'OS
 ifeq ($(OS),Windows_NT)
-    # Configuration Windows (ajustez les chemins si besoin si vous utilisez un autre mode d'installation)
     RAYLIB_LIBS ?= -lraylib -lopengl32 -lgdi32 -lwinmm
-    RM = del /Q /F
-    FIX_PATH = $(subst /,\,$1)
-    RUN_TARGET = .\$(TARGET).exe
+    ifneq ($(filter sh sh.exe bash bash.exe,$(notdir $(SHELL))),)
+        # MSYS2 uses a POSIX shell even though its binaries target Windows.
+        RM = rm -f
+        FIX_PATH = $1
+        RUN_TARGET = ./$(TARGET).exe
+    else
+        # Native Windows shell.
+        RM = del /Q /F
+        FIX_PATH = $(subst /,\,$1)
+        RUN_TARGET = .\$(TARGET).exe
+    endif
 else
     # Configuration Linux / macOS
     RAYLIB_CFLAGS ?= $(shell pkg-config --cflags raylib 2>/dev/null)
