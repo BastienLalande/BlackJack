@@ -25,6 +25,7 @@ jeu, l'interface et la sauvegarde en modules distincts.
 - Mise réglable par pas de 1 ou 10 jetons, avec une commande « All In »,
   plafonnée au solde disponible.
 - Affichage des cartes, des totaux, du solde et du bilan des manches.
+- Dos des cartes personnalise avec le motif d'oeuf fourni dans `assets/yoshi-egg.png`.
 - Carte cachée du croupier pendant le tour du joueur.
 - Mode plein écran activable avec F11.
 - Enregistrement du solde et des victoires/défaites dans `blackjack.sav`.
@@ -59,6 +60,8 @@ paires, de doublement de mise, d'assurance ou de choix de règles du casino.
 blackjack/
 ├── Makefile
 ├── README.md
+├── assets/
+│   └── yoshi-egg.png
 ├── include/
 │   ├── card.h
 │   ├── game.h
@@ -255,7 +258,8 @@ dans la phase actuelle ou qu'une carte ne peut pas être distribuée.
 
 - `ui_init` configure et ouvre la fenêtre Raylib ; elle renvoie `false` si
   l'initialisation échoue. Elle prépare également une texture de rendu de
-  1280 × 720 pixels.
+  1280 × 720 pixels et charge l'image du dos des cartes depuis `assets/`.
+  Si cette image est indisponible, le dos de carte de remplacement reste utilisé.
 - `ui_should_close` indique si la fenêtre doit se fermer.
 - `ui_handle_input` lit les clics et la touche Échap, puis appelle les
   fonctions du jeu appropriées. F11 bascule le plein écran.
