@@ -340,6 +340,9 @@ dans la phase actuelle ou qu'une carte ne peut pas être distribuée.
   du croupier est masquée pendant le tour du joueur. Le rendu est effectué
   dans une texture logique, puis centré et mis à l'échelle uniformément à la
   taille de la fenêtre.
+- Chaque carte visible montre son rang (chiffre ou figure), une petite enseigne
+  dans le coin et un grand symbole au centre, sans répétition des symboles
+  correspondant à sa valeur.
 - Les cartes, leur dos, les jetons décoratifs et l'enseigne sont dessinés avec
   les primitives Raylib. `assets/yoshi-egg.png` est présent dans le projet,
   mais n'est pas chargé par l'interface actuelle.

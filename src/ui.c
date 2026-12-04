@@ -143,102 +143,6 @@ static void draw_suit(Suit suit, float cx, float cy, float radius, Color ink)
     }
 }
 
-static void draw_card_pips(Card card, float x, float y, float width, float height, Color ink)
-{
-    float cx = x + width * 0.5f;
-    float left = x + 23;
-    float middle = x + width * 0.5f;
-    float right = x + width - 23;
-    float rows[] = {y + 38, y + 48, y + 58, y + 68, y + 78};
-    float pip = 4.0f;
-
-    if (card.value == 1) {
-        draw_suit(card.suit, cx, y + height * 0.52f, 19.0f, ink);
-        return;
-    }
-
-    if (card.value >= 11) {
-        DrawRectangleRounded((Rectangle){x + 22, y + 31, 26, 38}, 0.20f, 6,
-                             (Color){235, 226, 202, 255});
-        DrawRectangleRoundedLines((Rectangle){x + 22, y + 31, 26, 38}, 0.20f, 6, ink);
-        char center[2];
-        center[0] = card.value == 11 ? 'J' : (card.value == 12 ? 'Q' : 'K');
-        center[1] = '\0';
-        int center_width = measure_ui_text(center, 16);
-        draw_ui_text(center, (int)(x + 35 - center_width * 0.5f), (int)(y + 40), 16, ink);
-        draw_suit(card.suit, cx, y + 60, 6.0f, ink);
-        return;
-    }
-
-    switch (card.value) {
-    case 2:
-        draw_suit(card.suit, middle, rows[0], pip, ink);
-        draw_suit(card.suit, middle, rows[4], pip, ink);
-        break;
-    case 3:
-        draw_suit(card.suit, middle, rows[0], pip, ink);
-        draw_suit(card.suit, middle, rows[2], pip, ink);
-        draw_suit(card.suit, middle, rows[4], pip, ink);
-        break;
-    case 4:
-        draw_suit(card.suit, left, rows[0], pip, ink);
-        draw_suit(card.suit, right, rows[0], pip, ink);
-        draw_suit(card.suit, left, rows[4], pip, ink);
-        draw_suit(card.suit, right, rows[4], pip, ink);
-        break;
-    case 5:
-        draw_suit(card.suit, left, rows[0], pip, ink);
-        draw_suit(card.suit, right, rows[0], pip, ink);
-        draw_suit(card.suit, middle, rows[2], pip, ink);
-        draw_suit(card.suit, left, rows[4], pip, ink);
-        draw_suit(card.suit, right, rows[4], pip, ink);
-        break;
-    case 6:
-        for (int i = 0; i < 3; ++i) {
-            draw_suit(card.suit, left, rows[i * 2], pip, ink);
-            draw_suit(card.suit, right, rows[i * 2], pip, ink);
-        }
-        break;
-    case 7:
-        draw_suit(card.suit, left, rows[0], pip, ink);
-        draw_suit(card.suit, right, rows[0], pip, ink);
-        draw_suit(card.suit, left, rows[2], pip, ink);
-        draw_suit(card.suit, right, rows[2], pip, ink);
-        draw_suit(card.suit, middle, rows[1], pip, ink);
-        draw_suit(card.suit, left, rows[4], pip, ink);
-        draw_suit(card.suit, right, rows[4], pip, ink);
-        break;
-    case 8:
-        draw_suit(card.suit, left, rows[0], pip, ink);
-        draw_suit(card.suit, right, rows[0], pip, ink);
-        draw_suit(card.suit, middle, rows[1], pip, ink);
-        draw_suit(card.suit, left, rows[2], pip, ink);
-        draw_suit(card.suit, right, rows[2], pip, ink);
-        draw_suit(card.suit, middle, rows[3], pip, ink);
-        draw_suit(card.suit, left, rows[4], pip, ink);
-        draw_suit(card.suit, right, rows[4], pip, ink);
-        break;
-    case 9:
-        for (int i = 0; i < 5; ++i) {
-            if (i != 2) {
-                draw_suit(card.suit, left, rows[i], pip, ink);
-                draw_suit(card.suit, right, rows[i], pip, ink);
-            } else {
-                draw_suit(card.suit, middle, rows[i], pip, ink);
-            }
-        }
-        break;
-    case 10:
-        for (int i = 0; i < 5; ++i) {
-            draw_suit(card.suit, left, rows[i], pip, ink);
-            draw_suit(card.suit, right, rows[i], pip, ink);
-        }
-        break;
-    default:
-        break;
-    }
-}
-
 /* Dessine une carte visible ou son dos lorsqu'elle doit rester cachée. */
 static void draw_card(Card card, float x, float y, bool hidden)
 {
@@ -290,8 +194,7 @@ static void draw_card(Card card, float x, float y, bool hidden)
     const char *rank = rank_name(card.value);
     draw_ui_text(rank, (int)x + 7, (int)y + 6, 20, ink);
     draw_suit(card.suit, x + 16, y + 27, 6.0f, ink);
-
-    draw_card_pips(card, x, y, width, height, ink);
+    draw_suit(card.suit, x + 47, y + 69, 20.0f, ink);
 }
 
 /* Centre une main horizontalement et dessine ses cartes avec un espacement constant. */
